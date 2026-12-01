@@ -45,12 +45,12 @@ TREND_TAKE_BPS = 300           # trend take-profit above average entry
 TREND_STOP_BPS = 300           # trend stop-loss below average entry
 EXIT_WINDOW = 90               # low break over this many bars sells all
 DIP_LOOKBACK = 2               # dip measured over this many bars
-DIP_BPS = 15                   # dip of 15 bps or more triggers a scalp buy
+DIP_BPS = 10                   # dip of 10 bps or more triggers a scalp buy
 SCALP_LOT = 100_000_000        # $100 per scalp lot
 SCALP_MAX_OPEN = 5             # at most five scalp lots open at once
 SCALP_TAKE_BPS = 15            # scalp take-profit
 SCALP_STOP_BPS = 30            # scalp stop-loss
-SCALP_MAX_AGE = 20             # scalp lots older than this many bars are sold
+SCALP_MAX_AGE = 30             # scalp lots older than this many bars are sold
 MIN_BUY = 50_000_000           # never buy less than $50
 MAX_SLIPPAGE_BPS = 500         # generous: 1-minute moves rarely exceed this
 
