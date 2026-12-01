@@ -50,7 +50,7 @@ SCALP_LOT = 100_000_000        # $100 per scalp lot
 SCALP_MAX_OPEN = 5             # at most five scalp lots open at once
 SCALP_TAKE_BPS = 15            # scalp take-profit
 SCALP_STOP_BPS = 30            # scalp stop-loss
-SCALP_MAX_AGE = 30             # scalp lots older than this many bars are sold
+SCALP_MAX_AGE = 20             # scalp lots older than this many bars are sold
 MIN_BUY = 50_000_000           # never buy less than $50
 MAX_SLIPPAGE_BPS = 500         # generous: 1-minute moves rarely exceed this
 
