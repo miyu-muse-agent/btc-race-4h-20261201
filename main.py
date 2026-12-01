@@ -71,7 +71,9 @@ class Trader:
     def __init__(self):
         self.closes = []       # close prices (ints) in bar order
         self.open = []         # open Position objects, oldest first
-        self.waiting = {}      # client_id -> ("buy", tag, notional) or ("sell", [positions], qty)
+        self.waiting = {}      # client_id -> ("buy", tag, notional) or ("sell", [positions], qty, tag)
+        self.selling = set()   # id() of lots with a sell order still unfilled
+        self.trend_selling = False  # a whole-trend sell is still unfilled
         self.counter = 0
 
     # -- fills ---------------------------------------------------------
@@ -83,6 +85,11 @@ class Trader:
         """Fold the previous batch's fills into the open positions."""
         for fill in fills:
             note = self.waiting.pop(fill.get("client_id"), None)
+            if note and note[0] == "sell":
+                for pos in note[1]:
+                    self.selling.discard(id(pos))
+                if note[3] == "trend":
+                    self.trend_selling = False
             if fill.get("symbol") != SYMBOL or fill.get("status") != "filled":
                 continue
             qty = int(fill["qty"])
@@ -133,11 +140,15 @@ class Trader:
             "max_slippage_bps": MAX_SLIPPAGE_BPS,
         }
 
-    def sell_order(self, positions, qty):
+    def sell_order(self, positions, qty, tag):
         if qty <= 0:
             return None
         cid = self._new_id("s")
-        self.waiting[cid] = ("sell", list(positions), int(qty))
+        self.waiting[cid] = ("sell", list(positions), int(qty), tag)
+        for pos in positions:
+            self.selling.add(id(pos))
+        if tag == "trend":
+            self.trend_selling = True
         return {
             "side": "sell",
             "client_id": cid,
@@ -166,17 +177,17 @@ class Trader:
 
         # --- exits: scalp lots first ---------------------------------
         for pos in list(self.open):
-            if pos.tag != "scalp":
+            if pos.tag != "scalp" or id(pos) in self.selling:
                 continue
             up = close * 10000 >= pos.price * (10000 + SCALP_TAKE_BPS)
             down = close * 10000 <= pos.price * (10000 - SCALP_STOP_BPS)
             old = pos.age >= SCALP_MAX_AGE
             if up or down or old:
-                orders.append(self.sell_order([pos], pos.qty))
+                orders.append(self.sell_order([pos], pos.qty, "scalp"))
 
         # --- exits: whole trend on a 90-bar low break, or TP / SL ----
         trend_qty, avg_entry = self.trend_entry()
-        if trend_qty > 0 and avg_entry > 0:
+        if trend_qty > 0 and avg_entry > 0 and not self.trend_selling:
             low_break = False
             if n > EXIT_WINDOW:
                 low_break = close < min(self.closes[-EXIT_WINDOW - 1:-1])
@@ -184,7 +195,7 @@ class Trader:
             stop = close * 10000 <= avg_entry * (10000 - TREND_STOP_BPS)
             if low_break or take or stop:
                 trend_lots = [p for p in self.open if p.tag == "trend"]
-                orders.append(self.sell_order(trend_lots, trend_qty))
+                orders.append(self.sell_order(trend_lots, trend_qty, "trend"))
 
         # --- entries ---------------------------------------------------
         # A sell in this reply does not fund a buy in the same reply,
