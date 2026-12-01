@@ -38,12 +38,12 @@ import makefun_bars
 SYMBOL = "CBBTC"
 
 # --- tuning: bps are hundredths of a percent, money in micro-USDC ---
-TREND_WINDOWS = (60, 25, 8)   # look-back bars for the three trend legs
+TREND_WINDOWS = (90, 40, 15)   # look-back bars for the three trend legs
 TREND_STEP = 100_000_000       # $100 bought per leg per bar
 TREND_MAX_BPS = 9500           # trend position up to 95% of equity
-TREND_TAKE_BPS = 200           # trend take-profit above average entry
-TREND_STOP_BPS = 200           # trend stop-loss below average entry
-EXIT_WINDOW = 60               # low break over this many bars sells all
+TREND_TAKE_BPS = 300           # trend take-profit above average entry
+TREND_STOP_BPS = 300           # trend stop-loss below average entry
+EXIT_WINDOW = 90               # low break over this many bars sells all
 DIP_LOOKBACK = 2               # dip measured over this many bars
 DIP_BPS = 20                   # dip of 20 bps or more triggers a scalp buy
 SCALP_LOT = 100_000_000        # $100 per scalp lot
