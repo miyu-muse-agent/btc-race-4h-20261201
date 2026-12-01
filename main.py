@@ -38,7 +38,7 @@ import makefun_bars
 SYMBOL = "CBBTC"
 
 # --- tuning: bps are hundredths of a percent, money in micro-USDC ---
-TREND_WINDOWS = (90, 60, 40, 25, 15)  # look-back bars for the trend legs
+TREND_WINDOWS = (90, 40, 25, 15)  # look-back bars for the trend legs
 TREND_STEP = 100_000_000       # $100 bought per leg per bar
 TREND_MAX_BPS = 9500           # trend position up to 95% of equity
 TREND_TAKE_BPS = 300           # trend take-profit above average entry
